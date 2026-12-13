@@ -17,17 +17,19 @@
 - Section transitions: gold divider that draws from center outward with a pulsing glowing diamond; its tone adapts (cream/dark/bordeaux) to adjacent sections to avoid clashing between light and dark sections.
 - Creations gallery: hover reveals description via smooth fade with no layout shift (avoid hover-induced layout jumps).
 - Cart drawer: modal-style — locks background scroll while open, closes on Escape key.
+- Unavailable products: rendered but grayed out with an "Indisponible" badge and a disabled add-to-cart button (also grayed rows in admin product list). Never hide them silently — show the unavailable state in the UI.
 - Verify nav anchor targets actually correspond to rendered sections (a "Créations" section previously existed in code but was never rendered).
 
 ## Decisions, constraints & rationale
 
 - WhatsApp ordering is automatic: opening the message auto-addresses the owner's number with full item list, quantities, and total pre-filled; number stored in international format.
-- Admin feature added: protected admin login (email + password) for the owner only, plus an admin panel to add/edit/remove products and change prices. Catalog moves from hardcoded data to the database so the shop page updates automatically; order flow stays WhatsApp-based.
-- Authentication required for the admin area; credentials belong in secure/auth storage only — never hardcode them in source or config.
-- Pending user input: choice of admin email/password (account creation) and scope confirmation (catalog only vs. also Créations gallery).
+- Admin panel lives at the hidden route `/admin2000` (owner's choice — no separate public admin link). Used to add products and toggle availability; catalog is database-backed so the shop updates automatically. Order flow stays WhatsApp-based.
+- Admin scope decided: products/catalog management (add products, change availability). No separate email/password admin login needed beyond the hidden route.
+- Authentication/access control for the admin route should use secure/auth storage for any secret — never hardcode credentials in source or config.
+- UI must clearly reflect unavailability both on the storefront and in the admin list.
 
 ## Open questions & assumptions
 
 - Assumes 0675002908 is a Moroccan mobile number (+212 country code); user should verify the message lands correctly.
-- Awaiting user answers on admin login credentials and admin scope (catalog only, or also gallery items).
-- Build/compile verified, but no live click-through testing was done — user should manually test cart → WhatsApp flow, scrolling, and later the admin CRUD flow.
+- No auth mechanism yet decided for `/admin2000` (currently a hidden URL only) — may need protection before launch.
+- Build/compile verified, but no live click-through testing was done — user should manually test cart → WhatsApp flow, scrolling, availability toggling in admin, and grayed-out display on the shop.

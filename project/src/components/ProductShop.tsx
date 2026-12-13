@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, ChevronDown, Minus, Plus, Search, Send, ShoppingBag, Trash2, X } from 'lucide-react';
 import { Reveal } from './Reveal';
+import { supabase } from '../lib/supabase';
 
 type Product = {
   id: string;
@@ -15,7 +16,17 @@ type CartItem = Product & { quantity: number };
 
 type CatalogEntry = { name: string; price: number; miniPrice?: number };
 
-const catalog: Record<string, CatalogEntry[]> = {
+type DBProduct = {
+  id: string;
+  name: string;
+  category: string;
+  description: string;
+  price: number | null;
+  mini_price: number | null;
+  available: boolean;
+};
+
+const fallbackCatalog: Record<string, CatalogEntry[]> = {
   Beldi: [
     { name: 'Harcha Fromage', price: 3.5 }, { name: 'Harcha Nature', price: 3 }, { name: 'Harcha Olive', price: 3.5 }, { name: 'Harcha Orge', price: 3.5 }, { name: 'Mesmen olive', price: 6 }, { name: 'Mlaoui au Beurre', price: 6 }, { name: 'Msemen au beurre', price: 5 }, { name: 'Msemen épinard', price: 8 }, { name: 'Msemen Épinard Fromage', price: 8 }, { name: 'Msemen Farine Complète', price: 6 }, { name: 'Msemen khlli', price: 6 }, { name: 'Rghayef Khlii', price: 14 }, { name: 'Rghayef Poulet Légume', price: 14 }, { name: 'Rghayef V.H Légume', price: 14 }, { name: 'Rghayf Légumes Khlli', price: 14 }, { name: 'Rghayf Poulet Champignons', price: 13 },
   ],
@@ -38,13 +49,15 @@ const catalog: Record<string, CatalogEntry[]> = {
   Dessert: [{ name: 'Panacota', price: 25 }, { name: 'Tarte Amande et Pomme', price: 18 }, { name: 'Tarte Amande et Pomme 10Prs', price: 170 }, { name: 'Tarte au Citron', price: 16 }, { name: 'Tarte au Citron 6 Prs.', price: 100 }, { name: 'Tarte au Fruit Rouge', price: 90 }, { name: 'Tarte Choco Caramel', price: 120 }, { name: 'Tarte Citron 8 Prs', price: 150 }, { name: 'Tarte Framboise 10 Prs', price: 150 }, { name: 'Tarte Pomme Amande', price: 16 }, { name: 'Tartelette au Citron', price: 13 }, { name: 'Tartelette Choco Amande', price: 15 }, { name: 'Tartelette Framboise', price: 13 }, { name: 'Tartelette Fruit Sec', price: 210 }, { name: 'Tartes aux Framboises', price: 16 }, { name: 'Tiramisu', price: 55 }, { name: 'Tiramisu Pistache', price: 65 }, { name: 'Tiramisu Pot', price: 35 }],
 };
 
-const products: Product[] = Object.entries(catalog).flatMap(([category, entries]) => entries.map((entry, index) => ({
+const fallbackProducts: Product[] = Object.entries(fallbackCatalog).flatMap(([category, entries]) => entries.map((entry, index) => ({
   id: `${category}-${entry.name}-${index}`.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
   name: entry.name,
   category,
   description: entry.miniPrice ? `Standard ${entry.price} MAD · Mini ${entry.miniPrice} MAD` : 'Préparé avec soin dans notre atelier.',
   price: entry.price,
 })));
+
+const fallbackById = new Map(fallbackProducts.map((p) => [p.id, p]));
 
 const whatsappNumber = '212675002908';
 
@@ -53,12 +66,36 @@ function formatPrice(price: number | null): string {
 }
 
 export function ProductShop() {
+  const [products, setProducts] = useState<Product[]>(fallbackProducts);
+  const [unavailable, setUnavailable] = useState<Set<string>>(new Set());
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [category, setCategory] = useState('Tous');
   const [recentlyAdded, setRecentlyAdded] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [displayCount, setDisplayCount] = useState(12);
+  useEffect(() => {
+    let cancelled = false;
+    supabase.from('products').select('id, name, category, description, price, mini_price, available').then(({ data, error }) => {
+      if (cancelled || error || !data || data.length === 0) return;
+      const rows = data as DBProduct[];
+      setProducts(rows.map((row) => {
+        const mini = row.mini_price !== null ? Number(row.mini_price) : null;
+        return {
+          id: row.id,
+          name: row.name,
+          category: row.category,
+          description: row.price !== null && mini !== null
+            ? `Standard ${Number(row.price)} MAD · Mini ${mini} MAD`
+            : 'Préparé avec soin dans notre atelier.',
+          price: row.price !== null ? Number(row.price) : null,
+        };
+      }));
+      setUnavailable(new Set(rows.filter((row) => !row.available).map((row) => row.id)));
+    });
+    return () => { cancelled = true; };
+  }, []);
+
   const categories = ['Tous', ...new Set(products.map((product) => product.category))];
   const matchingProducts = useMemo(() => {
     const normalizedSearch = search.trim().toLocaleLowerCase('fr-FR');
@@ -158,25 +195,27 @@ export function ProductShop() {
           </div>
           {visibleProducts.map((product, index) => {
             const quantity = quantityFor(product.id);
+            const isUnavailable = unavailable.has(product.id);
             return (
-              <Reveal key={product.id} delay={(index % 6) * 0.025} y={18} className="group relative border-b border-bordeaux-900/15 bg-cream-50 text-bordeaux-900 transition-colors duration-300 last:border-b-0 hover:bg-gold-50">
-                <div className="absolute inset-y-0 left-0 w-1 origin-bottom scale-y-0 bg-gold-600 transition-transform duration-500 group-hover:scale-y-100" />
+              <Reveal key={product.id} delay={(index % 6) * 0.025} y={18} className={`group relative border-b border-bordeaux-900/15 bg-cream-50 text-bordeaux-900 transition-colors duration-300 last:border-b-0 ${isUnavailable ? 'opacity-60' : 'hover:bg-gold-50'}`}>
+                <div className={`absolute inset-y-0 left-0 w-1 origin-bottom scale-y-0 bg-gold-600 transition-transform duration-500 ${!isUnavailable && 'group-hover:scale-y-100'}`} />
                 <div className="grid items-center gap-3 px-4 py-3.5 sm:grid-cols-[3rem_minmax(0,1fr)_8rem_7.5rem] sm:gap-4 sm:py-3">
                   <span className="font-mono text-[10px] font-bold tracking-widest text-bordeaux-900/35">{String(index + 1).padStart(2, '0')}</span>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2.5">
                       <h3 className="truncate font-display text-lg uppercase leading-none transition-transform duration-300 group-hover:translate-x-1 sm:text-xl">{product.name}</h3>
+                      {isUnavailable && <span className="shrink-0 rounded-full bg-red-100 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-red-700">Indisponible</span>}
                       <span className="hidden shrink-0 text-[9px] font-bold uppercase tracking-wider text-bordeaux-900/45 md:inline">{product.category}</span>
                     </div>
                     <p className="mt-1 truncate text-[11px] text-bordeaux-900/55">{product.description}</p>
                   </div>
-                  <span className="text-sm font-bold text-gold-700 sm:text-right">{formatPrice(product.price)}</span>
+                  <span className={`text-sm font-bold sm:text-right ${isUnavailable ? 'text-bordeaux-900/40 line-through' : 'text-gold-700'}`}>{formatPrice(product.price)}</span>
                   <div className="flex items-center justify-between gap-3 sm:justify-end">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-bordeaux-900/45 sm:hidden">Qté</span>
                     <div className="flex items-center gap-1.5">
                       <button type="button" onClick={() => updateQuantity(product.id, -1)} disabled={quantity === 0} aria-label={`Retirer une unité de ${product.name}`} className="flex h-8 w-8 items-center justify-center border border-bordeaux-900/20 text-bordeaux-800 transition hover:border-bordeaux-700 hover:bg-bordeaux-800 hover:text-cream-50 disabled:cursor-not-allowed disabled:opacity-25"><Minus size={13} /></button>
                       <motion.span key={quantity} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="w-5 text-center text-xs font-bold text-bordeaux-900">{quantity}</motion.span>
-                      <motion.button type="button" onClick={() => addToCart(product)} whileTap={{ scale: 0.88 }} aria-label={`Ajouter une unité de ${product.name}`} className={`flex h-8 w-8 items-center justify-center border transition ${recentlyAdded === product.id ? 'border-[#287a42] bg-[#287a42] text-white' : 'border-bordeaux-800 bg-bordeaux-800 text-cream-50 hover:bg-gold-600 hover:text-bordeaux-900'}`}><AnimatePresence initial={false} mode="wait"><motion.span key={recentlyAdded === product.id ? 'added' : 'add'} initial={{ opacity: 0, rotate: -45 }} animate={{ opacity: 1, rotate: 0 }} exit={{ opacity: 0, rotate: 45 }}>{recentlyAdded === product.id ? <Check size={13} /> : <Plus size={13} />}</motion.span></AnimatePresence></motion.button>
+                      <motion.button type="button" onClick={() => addToCart(product)} whileTap={{ scale: 0.88 }} disabled={isUnavailable} aria-label={isUnavailable ? `${product.name} indisponible` : `Ajouter une unité de ${product.name}`} className={`flex h-8 w-8 items-center justify-center border transition ${isUnavailable ? 'cursor-not-allowed border-bordeaux-900/15 bg-bordeaux-900/10 text-bordeaux-900/30' : recentlyAdded === product.id ? 'border-[#287a42] bg-[#287a42] text-white' : 'border-bordeaux-800 bg-bordeaux-800 text-cream-50 hover:bg-gold-600 hover:text-bordeaux-900'}`}><AnimatePresence initial={false} mode="wait"><motion.span key={recentlyAdded === product.id ? 'added' : 'add'} initial={{ opacity: 0, rotate: -45 }} animate={{ opacity: 1, rotate: 0 }} exit={{ opacity: 0, rotate: 45 }}>{recentlyAdded === product.id ? <Check size={13} /> : <Plus size={13} />}</motion.span></AnimatePresence></motion.button>
                     </div>
                   </div>
                 </div>
