@@ -12,6 +12,7 @@ export function AdminApp() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    if (!supabase) { setChecking(false); return; }
     supabase.auth.getSession().then(({ data }) => {
       setSession(Boolean(data.session));
       setChecking(false);
@@ -26,7 +27,7 @@ export function AdminApp() {
     e.preventDefault();
     setError(null);
     setBusy(true);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { error } = await supabase!.auth.signInWithPassword({ email, password });
     if (error) setError('Identifiants incorrects. Réessayez.');
     setBusy(false);
   };
@@ -39,7 +40,7 @@ export function AdminApp() {
     );
   }
 
-  if (session) return <AdminPanel onSignOut={() => supabase.auth.signOut()} />;
+  if (session) return <AdminPanel onSignOut={() => supabase!.auth.signOut()} />;
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-bordeaux-950 px-6 text-cream-50">
@@ -103,6 +104,7 @@ function AdminPanel({ onSignOut }: { onSignOut: () => void }) {
   const [formError, setFormError] = useState<string | null>(null);
 
   const load = async () => {
+    if (!supabase) return;
     const { data, error } = await supabase.from('products').select('*').order('category').order('name');
     if (!error && data) setProducts(data as ProductRow[]);
     setLoading(false);
@@ -119,7 +121,9 @@ function AdminPanel({ onSignOut }: { onSignOut: () => void }) {
     if (parsedPrice !== null && (Number.isNaN(parsedPrice) || parsedPrice < 0)) { setFormError('Prix invalide.'); return; }
     if (parsedMini !== null && (Number.isNaN(parsedMini) || parsedMini < 0)) { setFormError('Prix mini invalide.'); return; }
 
-    const { error } = await supabase.from('products').insert({
+    const { error } = await supabase!
+      .from('products')
+      .insert({
       name: name.trim(),
       category: category.trim(),
       description: description.trim(),
@@ -133,11 +137,13 @@ function AdminPanel({ onSignOut }: { onSignOut: () => void }) {
   };
 
   const toggleAvailable = async (row: ProductRow) => {
+    if (!supabase) return;
     await supabase.from('products').update({ available: !row.available, updated_at: new Date().toISOString() }).eq('id', row.id);
     load();
   };
 
   const removeProduct = async (row: ProductRow) => {
+    if (!supabase) return;
     await supabase.from('products').delete().eq('id', row.id);
     load();
   };

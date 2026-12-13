@@ -76,6 +76,7 @@ export function ProductShop() {
   const [displayCount, setDisplayCount] = useState(12);
   useEffect(() => {
     let cancelled = false;
+    if (!supabase) return;
     supabase.from('products').select('id, name, category, description, price, mini_price, available').then(({ data, error }) => {
       if (cancelled || error || !data || data.length === 0) return;
       const rows = data as DBProduct[];
