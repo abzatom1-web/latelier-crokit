@@ -4,29 +4,47 @@ import { useSmoothScroll } from './hooks/useSmoothScroll';
 import { Nav } from './components/Nav';
 import { Hero } from './components/Hero';
 import { Story } from './components/Story';
+import { Creations } from './components/Creations';
 import { ProductShop } from './components/ProductShop';
 import { HowItWorks } from './components/HowItWorks';
 import { ClientLove } from './components/ClientLove';
 import { Location } from './components/Location';
 import { Contact, Footer } from './components/Contact';
 
-function SectionTransition() {
+type DividerTone = 'cream' | 'dark' | 'bordeaux';
+
+const tones: Record<DividerTone, { line: string; diamond: string; glow: string }> = {
+  cream: { line: 'bg-gold-500/50', diamond: 'bg-gold-500', glow: 'bg-gold-400/25' },
+  dark: { line: 'bg-gold-300/50', diamond: 'bg-gold-300', glow: 'bg-gold-300/25' },
+  bordeaux: { line: 'bg-gold-400/50', diamond: 'bg-gold-400', glow: 'bg-gold-300/20' },
+};
+
+function SectionTransition({ tone = 'cream' }: { tone?: DividerTone }) {
+  const t = tones[tone];
   return (
-    <div aria-hidden="true" className="relative mx-auto h-10 max-w-7xl px-6 sm:px-8">
+    <div aria-hidden="true" className="relative flex h-12 items-center justify-center overflow-hidden sm:h-14">
       <motion.div
         initial={{ scaleX: 0, opacity: 0 }}
         whileInView={{ scaleX: 1, opacity: 1 }}
-        viewport={{ once: true, amount: 0.8 }}
-        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-        className="absolute left-6 right-6 top-1/2 h-px origin-left bg-gold-400/60 sm:left-8 sm:right-8"
+        viewport={{ once: true, amount: 'all' }}
+        transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+        className={`absolute left-1/2 h-px w-[min(80vw,64rem)] max-w-7xl origin-center -translate-x-1/2 ${t.line}`}
       />
-      <motion.span
+      <motion.div
         initial={{ opacity: 0, scale: 0, rotate: 45 }}
         whileInView={{ opacity: 1, scale: 1, rotate: 45 }}
-        viewport={{ once: true, amount: 0.8 }}
-        transition={{ delay: 0.35, duration: 0.35 }}
-        className="absolute left-1/2 top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 bg-gold-500"
-      />
+        viewport={{ once: true, amount: 'all' }}
+        transition={{ delay: 0.3, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+        className={`relative flex h-3.5 w-3.5 items-center justify-center ${t.diamond}`}
+      >
+        <motion.span
+          initial={{ opacity: 0, scale: 0.4 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ once: true, amount: 'all' }}
+          transition={{ delay: 0.55, duration: 0.7, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' }}
+          className={`absolute inset-[-0.5rem] rounded-full ${t.glow} blur-sm`}
+        />
+      </motion.div>
     </div>
   );
 }
@@ -45,17 +63,19 @@ function App() {
       <Nav />
       <main>
         <Hero />
-        <SectionTransition />
+        <SectionTransition tone="cream" />
         <Story />
-        <SectionTransition />
+        <SectionTransition tone="cream" />
+        <Creations />
+        <SectionTransition tone="cream" />
         <ProductShop />
-        <SectionTransition />
+        <SectionTransition tone="bordeaux" />
         <HowItWorks />
-        <SectionTransition />
+        <SectionTransition tone="cream" />
         <ClientLove />
-        <SectionTransition />
+        <SectionTransition tone="dark" />
         <Location />
-        <SectionTransition />
+        <SectionTransition tone="bordeaux" />
         <Contact />
       </main>
       <Footer />

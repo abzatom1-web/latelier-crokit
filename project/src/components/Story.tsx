@@ -58,15 +58,15 @@ export function Story() {
               <p className="mt-6 max-w-md text-lg leading-relaxed text-bordeaux-900/75">
                 Niché à Selouane, à Casablanca, l'atelier Crok'it est un lieu
                 où la pâtisserie se vit comme un geste lent et précis. Chaque
-                gâteau, chaque plateau, est façonné à la main amandes
-                effilées, pétales de rose, feuilles d'or, pistache dans le
+                gâteau, chaque plateau, est façonné à la main : amandes
+                effilées, pétales de rose, feuilles d'or, pistache — dans le
                 respect des recettes et des saveurs marocaines.
               </p>
             </Reveal>
             <Reveal delay={0.15}>
               <p className="mt-4 max-w-md text-lg leading-relaxed text-bordeaux-900/75">
                 Vous pouvez aussi venir déguster sur place, dans la chaleur de
-                l'atelier, autour d'un thé .
+                l'atelier, autour d'un thé.
               </p>
             </Reveal>
 

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, ChevronDown, Minus, Plus, Search, Send, ShoppingBag, Trash2, X } from 'lucide-react';
 import { Reveal } from './Reveal';
@@ -46,7 +46,7 @@ const products: Product[] = Object.entries(catalog).flatMap(([category, entries]
   price: entry.price,
 })));
 
-const whatsappNumber = '';
+const whatsappNumber = '212675002908';
 
 function formatPrice(price: number | null): string {
   return price === null ? 'Prix à confirmer' : `${price.toLocaleString('fr-FR')} MAD`;
@@ -92,6 +92,20 @@ export function ProductShop() {
       return quantity > 0 ? [{ ...item, quantity }] : [];
     }));
   };
+
+  useEffect(() => {
+    if (!cartOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setCartOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [cartOpen]);
 
   const message = useMemo(() => {
     const lines = cart.map((item) => `• ${item.name} × ${item.quantity}${item.price !== null ? ` — ${formatPrice(item.price * item.quantity)}` : ''}`);

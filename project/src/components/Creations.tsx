@@ -128,21 +128,18 @@ export function Creations() {
 
                 {/* name + desc reveal */}
                 <div className="absolute inset-x-0 bottom-0 p-5">
-                  <motion.h3
-                    animate={{ y: hovered === i ? 0 : 0 }}
-                    className="font-display text-2xl uppercase text-cream-50"
-                  >
+                  <h3 className="font-display text-2xl uppercase text-cream-50">
                     {c.name}
-                  </motion.h3>
+                  </h3>
                   <motion.p
-                    initial={{ opacity: 0, height: 0 }}
+                    initial={{ opacity: 0, y: 8 }}
                     animate={
                       hovered === i
-                        ? { opacity: 1, height: 'auto' }
-                        : { opacity: 0, height: 0 }
+                        ? { opacity: 1, y: 0 }
+                        : { opacity: 0, y: 8 }
                     }
                     transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                    className="overflow-hidden text-sm leading-relaxed text-cream-200/90"
+                    className="pointer-events-none text-sm leading-relaxed text-cream-200/90"
                   >
                     <span className="block pt-2">{c.desc}</span>
                   </motion.p>
