@@ -1,0 +1,9 @@
+{
+  "projectId": "73651408",
+  "functions": {
+    "ensure-admin": {
+      "hasChanged": false,
+      "hash": "253ae1521a831e5fa163e54ba4586bf63007cbb31d640e0af0ee14a99c8df030"
+    }
+  }
+}

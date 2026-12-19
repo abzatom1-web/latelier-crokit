@@ -69,6 +69,7 @@ export function Hero() {
             className="font-accent text-lg italic tracking-wide text-bordeaux-500 sm:text-xl"
           >
             Pâtisserie artisanale · Casablanca
+            <span className="ml-2 not-italic" aria-hidden="true">❄</span>
           </motion.p>
 
           <motion.h1
@@ -108,6 +109,7 @@ export function Hero() {
               className="inline-flex items-center gap-2.5 rounded-full bg-bordeaux-700 px-6 py-3.5 text-sm font-semibold tracking-wide text-cream-50 transition-all duration-300 hover:bg-bordeaux-800 hover:shadow-lg hover:shadow-bordeaux-900/20"
             >
               Choisir une gourmandise
+              <span aria-hidden="true" className="text-base leading-none">🎅</span>
               <ArrowDownRight size={18} strokeWidth={2} />
             </a>
             <a

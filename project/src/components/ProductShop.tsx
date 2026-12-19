@@ -174,6 +174,13 @@ export function ProductShop() {
         <Reveal delay={0.12}>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-cream-200/75">Ajoutez vos envies au panier, puis envoyez-nous votre sélection sur WhatsApp. Nous vous répondrons pour confirmer la disponibilité, la livraison et le paiement.</p>
         </Reveal>
+        <Reveal delay={0.14}>
+          <div className="mt-4 inline-flex items-center gap-2.5 rounded-full border border-gold-300/50 bg-gold-300/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-gold-200">
+            <span className="text-sm leading-none">🎄</span>
+            Commandes de fêtes : pensez à réserver à l'avance pour Noël et le Nouvel An
+            <span className="text-sm leading-none">🎁</span>
+          </div>
+        </Reveal>
         <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-cream-200/55">Les retours ne sont pas acceptés. Vérifiez votre sélection avant d'envoyer la demande.</p>
 
         <div className="mt-6 grid gap-3 border-y border-cream-50/20 py-3 sm:grid-cols-[minmax(0,1fr)_15rem] sm:items-center">

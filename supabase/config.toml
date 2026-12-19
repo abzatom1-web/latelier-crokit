@@ -1,0 +1,6 @@
+# Supabase configuration for this project.
+
+project_id = "elqpprsctgppcroyxnsv"
+
+[functions.ensure-admin]
+verify_jwt = false

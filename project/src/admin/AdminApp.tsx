@@ -3,6 +3,8 @@ import { motion } from 'framer-motion';
 import { Lock, LogIn } from 'lucide-react';
 import { supabase, type ProductRow } from '../lib/supabase';
 
+const ADMIN_EMAIL = 'admin@crokit.app';
+
 export function AdminApp() {
   const [checking, setChecking] = useState(true);
   const [session, setSession] = useState<boolean>(false);
@@ -28,7 +30,14 @@ export function AdminApp() {
     setError(null);
     setBusy(true);
     const { error } = await supabase!.auth.signInWithPassword({ email, password });
-    if (error) setError('Identifiants incorrects. Réessayez.');
+    if (error) { setError('Identifiants incorrects. Réessayez.'); setBusy(false); return; }
+    const { data: userData } = await supabase!.auth.getUser();
+    if (userData.user?.email !== ADMIN_EMAIL) {
+      await supabase!.auth.signOut();
+      setError('Accès réservé au propriétaire.');
+      setBusy(false);
+      return;
+    }
     setBusy(false);
   };
 

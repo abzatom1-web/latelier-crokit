@@ -5,6 +5,7 @@ import { Nav } from './components/Nav';
 import { Hero } from './components/Hero';
 import { Story } from './components/Story';
 import { Creations } from './components/Creations';
+import { Snowfall, ChristmasRibbon } from './components/Christmas';
 import { ProductShop } from './components/ProductShop';
 import { HowItWorks } from './components/HowItWorks';
 import { ClientLove } from './components/ClientLove';
@@ -60,9 +61,13 @@ function App() {
 
   return (
     <div className="min-h-screen bg-cream-100 text-bordeaux-900">
+      <Snowfall count={44} />
       <Nav />
       <main>
         <Hero />
+        <div className="bg-cream-100 pb-4">
+          <ChristmasRibbon tone="light" />
+        </div>
         <SectionTransition tone="cream" />
         <Story />
         <SectionTransition tone="cream" />
