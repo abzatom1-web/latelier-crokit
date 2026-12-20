@@ -26,12 +26,14 @@
 
 - WhatsApp ordering is automatic: opening the message auto-addresses the owner's number with full item list, quantities, and total pre-filled; number stored in international format.
 - Admin panel lives at the hidden route `/admin2000`. Scope: products/catalog management (add products, toggle availability); catalog is database-backed (Supabase) so the shop updates automatically. Order flow stays WhatsApp-based.
-- Admin now uses email/password login (stored as Supabase auth, not in source). Login must show a clear error message instead of failing silently — a previous bug caused a blank response when database connection settings were missing.
-- Deployment constraint: on Vercel, `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` must be set in project environment variables (values in the project's `.env`); otherwise the admin login and database-backed catalog fail. Never hardcode credentials or keys in source or config; use secure/auth storage for any secret.
+- Admin has **no login** (per user request — email/password auth was removed). Opening `/admin2000` goes straight to the panel; database rules allow unauthenticated access. Security relies solely on URL secrecy — user was warned not to share the link. If protection is wanted later, login can be re-added.
+- When database connection settings are missing, the admin panel shows a clear message instead of failing silently (a previous bug caused a blank response).
+- Deployment constraint: on Vercel, `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` must be set in project environment variables (values in the project's `.env`); otherwise the admin panel and database-backed catalog fail. Never hardcode credentials or keys in source or config.
 - UI must clearly reflect unavailability both on the storefront and in the admin list.
 
 ## Open questions & assumptions
 
 - Assumes 0675002908 is a Moroccan mobile number (+212 country code); user should verify the message lands correctly.
-- User should verify the two Vercel env variables are added and the site redeployed, since admin login and live catalog depend on them.
-- Build/compile verified, but no live click-through testing was done — user should manually test admin login, cart → WhatsApp flow, scrolling, availability toggling in admin, grayed-out display, refined product rows, and the snowflake animation.
+- User should verify the two Vercel env variables are added and the site redeployed, since the admin panel and live catalog depend on them.
+- Build/compile verified, but no live click-through testing was done — user should manually test admin panel access (no-login flow), cart → WhatsApp flow, scrolling, availability toggling, grayed-out display, refined product rows, and the snowflake animation.
+- User accepted the tradeoff of an unprotected admin URL; revisit if they change their mind.
