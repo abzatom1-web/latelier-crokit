@@ -7,18 +7,20 @@ type Flake = {
   delay: number;
   drift: number;
   opacity: number;
+  sway: number;
 };
 
-export function Snowfall({ count = 40 }: { count?: number }) {
+export function Snowfall({ count = 70 }: { count?: number }) {
   const flakes = useMemo<Flake[]>(
     () =>
       Array.from({ length: count }, (_, i) => ({
-        left: `${(i * 97.3) % 100}%`,
-        size: 3 + ((i * 7) % 5),
-        duration: 9 + ((i * 13) % 10),
-        delay: -((i * 3.7) % 14),
-        drift: ((i * 31) % 60) - 30,
-        opacity: 0.4 + ((i * 17) % 50) / 100,
+        left: `${(i * 83.7) % 100}%`,
+        size: 5 + ((i * 11) % 9),
+        duration: 7 + ((i * 13) % 8),
+        delay: -((i * 2.9) % 15),
+        drift: ((i * 37) % 80) - 40,
+        sway: 2 + ((i * 7) % 4),
+        opacity: 0.55 + ((i * 19) % 45) / 100,
       })),
     [count],
   );
@@ -28,14 +30,14 @@ export function Snowfall({ count = 40 }: { count?: number }) {
       {flakes.map((f, i) => (
         <span
           key={i}
-          className="snowflake"
+          className={`snowflake ${i % 9 === 0 ? 'snowflake-star' : ''}`}
           style={{
             left: f.left,
             width: f.size,
             height: f.size,
             opacity: f.opacity,
-            animationDuration: `${f.duration}s`,
-            animationDelay: `${f.delay}s`,
+            animationDuration: `${f.duration}s, ${f.sway}s`,
+            animationDelay: `${f.delay}s, ${f.delay / 2}s`,
             ['--drift' as string]: `${f.drift}px`,
           }}
         />
@@ -54,9 +56,9 @@ export function ChristmasRibbon({ tone = 'dark' }: { tone?: 'dark' | 'light' }) 
     >
       <span className="h-px w-10 bg-current opacity-40" />
       <span className="flex items-center gap-2">
-        <span className="text-[13px] leading-none">❄</span>
+        <span className="text-[14px] leading-none">❄</span>
         Joyeuses fêtes
-        <span className="text-[13px] leading-none">❄</span>
+        <span className="text-[14px] leading-none">❄</span>
       </span>
       <span className="h-px w-10 bg-current opacity-40" />
     </div>

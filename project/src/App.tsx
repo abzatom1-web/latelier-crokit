@@ -55,7 +55,7 @@ function App() {
   useSmoothScroll();
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setLoading(false), 850);
+    const timer = window.setTimeout(() => setLoading(false), 1600);
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -90,31 +90,44 @@ function App() {
           <motion.div
             key="loading-screen"
             initial={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            exit={{ opacity: 0, transition: { delay: 0.55, duration: 0.3 } }}
             className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-bordeaux-900 text-cream-50"
             role="status"
             aria-label="Chargement de l'Atelier Crok'it"
           >
+            <motion.div
+              className="absolute inset-x-0 top-0 h-1/2 bg-bordeaux-900"
+              exit={{ y: '-100%' }}
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            />
+            <motion.div
+              className="absolute inset-x-0 bottom-0 h-1/2 bg-bordeaux-900"
+              exit={{ y: '100%' }}
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            />
             <motion.img
               src="/assets/images/logo-removebg-preview.png"
               alt="Atelier Crok'it"
               initial={{ opacity: 0, scale: 0.72, rotate: -5 }}
               animate={{ opacity: 1, scale: 1, rotate: 0 }}
+              exit={{ scale: 1.12, opacity: 0, transition: { duration: 0.4 } }}
               transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-              className="h-28 w-auto object-contain sm:h-36"
+              className="relative z-10 h-28 w-auto object-contain sm:h-36"
             />
-            <motion.div
-              initial={{ scaleX: 0, opacity: 0 }}
-              animate={{ scaleX: 1, opacity: 1 }}
-              transition={{ delay: 0.35, duration: 0.45 }}
-              className="mt-5 h-px w-20 origin-center bg-gold-300"
-            />
+            <div className="relative z-10 mt-5 h-px w-40 overflow-hidden bg-cream-50/15">
+              <motion.div
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ delay: 0.3, duration: 1, ease: 'easeInOut' }}
+                className="h-full w-full origin-left bg-gold-300"
+              />
+            </div>
             <motion.p
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, transition: { duration: 0.25 } }}
               transition={{ delay: 0.45, duration: 0.4 }}
-              className="mt-4 text-[10px] font-bold uppercase tracking-[0.28em] text-cream-200/75"
+              className="relative z-10 mt-4 text-[10px] font-bold uppercase tracking-[0.28em] text-cream-200/75"
             >
               Fait maison avec amour
             </motion.p>

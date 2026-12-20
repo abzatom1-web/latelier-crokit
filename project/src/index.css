@@ -49,20 +49,43 @@
   }
   .snowflake {
     position: absolute;
-    top: -2vh;
+    top: -3vh;
     border-radius: 9999px;
-    background: #fff;
-    box-shadow: 0 0 4px rgba(255, 255, 255, 0.85);
-    animation-name: snow-fall;
-    animation-timing-function: linear;
-    animation-iteration-count: infinite;
+    background: radial-gradient(circle at 35% 35%, #ffffff 0%, #eaf4ff 60%, #cfe6ff 100%);
+    box-shadow:
+      0 0 6px rgba(255, 255, 255, 0.95),
+      0 0 14px rgba(197, 226, 255, 0.7);
+    animation-name: snow-fall, snow-sway;
+    animation-timing-function: linear, ease-in-out;
+    animation-iteration-count: infinite, infinite;
+    animation-direction: normal, alternate;
+    will-change: transform;
+  }
+  .snowflake-star {
+    background: none;
+    border-radius: 0;
+    color: #fff;
+    font-size: 14px;
+    line-height: 1;
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.9), 0 0 16px rgba(197, 226, 255, 0.8);
+  }
+  .snowflake-star::before {
+    content: '\2744';
   }
   @keyframes snow-fall {
     0% {
-      transform: translate3d(0, -4vh, 0);
+      transform: translate3d(0, -5vh, 0);
     }
     100% {
-      transform: translate3d(var(--drift, 0px), 106vh, 0);
+      transform: translate3d(var(--drift, 0px), 108vh, 0);
+    }
+  }
+  @keyframes snow-sway {
+    from {
+      margin-left: -14px;
+    }
+    to {
+      margin-left: 14px;
     }
   }
   @media (prefers-reduced-motion: reduce) {
