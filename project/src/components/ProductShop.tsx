@@ -186,79 +186,77 @@ export function ProductShop() {
     const isUnavailable = unavailable.has(product.id);
     const inCart = quantity > 0;
     return (
-      <Reveal key={product.id} delay={Math.min(index, 8) * 0.02} y={14} className={`group relative border-b border-bordeaux-900/15 text-bordeaux-900 transition-colors duration-300 last:border-b-0 ${isUnavailable ? 'bg-cream-100/70 opacity-55' : inCart ? 'bg-gold-50' : 'bg-cream-50 hover:bg-gold-50/60'}`}>
+      <Reveal key={product.id} delay={Math.min(index, 8) * 0.015} y={10} className={`group relative border-b border-bordeaux-900/10 text-bordeaux-900 transition-colors duration-200 last:border-b-0 ${isUnavailable ? 'bg-cream-100/70 opacity-55' : inCart ? 'bg-gold-50' : 'bg-cream-50 hover:bg-gold-50/60'}`}>
         <div className={`absolute inset-y-0 left-0 w-1 origin-bottom transition-transform duration-500 ${inCart ? 'scale-y-100 bg-gold-600' : isUnavailable ? 'bg-transparent' : 'scale-y-0 bg-gold-600 group-hover:scale-y-100'}`} />
-        <div className="grid items-center gap-3 px-4 py-3.5 sm:grid-cols-[minmax(0,1fr)_8rem_8.5rem] sm:gap-4 sm:py-3">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className={`truncate font-display text-base uppercase leading-none transition-transform duration-300 group-hover:translate-x-1 sm:text-lg ${isUnavailable ? 'text-bordeaux-900/50' : ''}`}>{product.name}</h3>
-              {inCart && !isUnavailable && (
-                <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="flex h-5 min-w-5 items-center justify-center rounded-full bg-gold-600 px-1.5 text-[10px] font-bold text-cream-50">
-                  ×{quantity}
-                </motion.span>
-              )}
-              {isUnavailable && <span className="shrink-0 rounded-full bg-red-100 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-red-700">Indisponible</span>}
-            </div>
-            {!isUnavailable && <p className="mt-1 truncate text-[11px] text-bordeaux-900/55">{product.description}</p>}
-            {isUnavailable && <p className="mt-1 text-[11px] italic text-bordeaux-900/45">Momentanément épuisé — revenez bientôt.</p>}
+        <div className="grid items-center gap-2 px-3 py-2 sm:grid-cols-[minmax(0,1fr)_6.5rem_7rem] sm:gap-3">
+          <div className="flex min-w-0 items-center gap-2">
+            <h3 className={`truncate font-display text-sm uppercase leading-none transition-transform duration-300 group-hover:translate-x-1 sm:text-base ${isUnavailable ? 'text-bordeaux-900/50' : ''}`}>{product.name}</h3>
+            {inCart && !isUnavailable && (
+              <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="flex h-4.5 min-w-[1.125rem] items-center justify-center rounded-full bg-gold-600 px-1.5 text-[9px] font-bold text-cream-50">
+                ×{quantity}
+              </motion.span>
+            )}
+            {isUnavailable && <span className="shrink-0 rounded-full bg-red-100 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider text-red-700">Indisponible</span>}
           </div>
-          <span className={`text-sm font-bold sm:text-right ${isUnavailable ? 'text-bordeaux-900/40 line-through' : 'text-gold-700'}`}>{formatPrice(product.price)}</span>
-          <div className="flex items-center justify-between gap-2 sm:justify-end">
+          <span className={`hidden text-xs font-bold sm:block sm:text-right ${isUnavailable ? 'text-bordeaux-900/40 line-through' : 'text-gold-700'}`}>{formatPrice(product.price)}</span>
+          <div className="flex items-center justify-end gap-1.5">
             {inCart ? (
-              <div className="flex items-center gap-1.5">
-                <button type="button" onClick={() => updateQuantity(product.id, -1)} aria-label={`Retirer une unité de ${product.name}`} className="flex h-8 w-8 items-center justify-center border border-bordeaux-900/20 text-bordeaux-800 transition hover:border-bordeaux-700 hover:bg-bordeaux-800 hover:text-cream-50"><Minus size={13} /></button>
-                <motion.span key={quantity} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="w-5 text-center text-xs font-bold text-bordeaux-900">{quantity}</motion.span>
-                <motion.button type="button" onClick={() => addToCart(product)} whileTap={{ scale: 0.88 }} aria-label={`Ajouter une unité de ${product.name}`} className="flex h-8 w-8 items-center justify-center border border-bordeaux-800 bg-bordeaux-800 text-cream-50 transition hover:bg-gold-600 hover:text-bordeaux-900"><Plus size={13} /></motion.button>
-              </div>
+              <>
+                <button type="button" onClick={() => updateQuantity(product.id, -1)} aria-label={`Retirer une unité de ${product.name}`} className="flex h-7 w-7 items-center justify-center border border-bordeaux-900/20 text-bordeaux-800 transition hover:border-bordeaux-700 hover:bg-bordeaux-800 hover:text-cream-50"><Minus size={11} /></button>
+                <motion.span key={quantity} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="w-4 text-center text-xs font-bold text-bordeaux-900">{quantity}</motion.span>
+                <motion.button type="button" onClick={() => addToCart(product)} whileTap={{ scale: 0.88 }} aria-label={`Ajouter une unité de ${product.name}`} className="flex h-7 w-7 items-center justify-center border border-bordeaux-800 bg-bordeaux-800 text-cream-50 transition hover:bg-gold-600 hover:text-bordeaux-900"><Plus size={11} /></motion.button>
+              </>
             ) : (
-              <motion.button type="button" onClick={() => addToCart(product)} whileTap={{ scale: 0.95 }} disabled={isUnavailable} aria-label={isUnavailable ? `${product.name} indisponible` : `Ajouter ${product.name} au panier`} className={`inline-flex h-9 w-full items-center justify-center gap-1.5 border text-[11px] font-bold uppercase tracking-wider transition sm:w-auto sm:px-4 ${isUnavailable ? 'cursor-not-allowed border-bordeaux-900/15 bg-bordeaux-900/5 text-bordeaux-900/35' : 'border-bordeaux-800 bg-bordeaux-800 text-cream-50 hover:bg-gold-600 hover:text-bordeaux-900'}`}>
+              <motion.button type="button" onClick={() => addToCart(product)} whileTap={{ scale: 0.95 }} disabled={isUnavailable} aria-label={isUnavailable ? `${product.name} indisponible` : `Ajouter ${product.name} au panier`} className={`inline-flex h-7 items-center justify-center gap-1 border px-2.5 text-[10px] font-bold uppercase tracking-wider transition ${isUnavailable ? 'cursor-not-allowed border-bordeaux-900/15 bg-bordeaux-900/5 text-bordeaux-900/35' : 'border-bordeaux-800 bg-bordeaux-800 text-cream-50 hover:bg-gold-600 hover:text-bordeaux-900'}`}>
                 {isUnavailable ? 'Épuisé' : 'Ajouter'}
-                {!isUnavailable && <Plus size={13} />}
+                {!isUnavailable && <Plus size={11} />}
               </motion.button>
             )}
           </div>
+          <span className={`col-start-2 -mt-1 text-[11px] font-bold sm:hidden ${isUnavailable ? 'text-bordeaux-900/40 line-through' : 'text-gold-700'}`}>{formatPrice(product.price)}</span>
         </div>
       </Reveal>
     );
   };
 
   return (
-    <section id="commande" className="relative overflow-hidden bg-bordeaux-800 py-16 text-cream-50 sm:py-20">
+    <section id="commande" className="relative overflow-hidden bg-bordeaux-800 py-10 text-cream-50 sm:py-12">
       <div className="mx-auto max-w-7xl px-6 sm:px-8">
-        <Reveal>
-          <p className="font-accent text-base italic text-gold-300">La boutique Crok'it</p>
-        </Reveal>
-        <div className="mt-2 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <Reveal delay={0.05}>
-            <h2 className="max-w-2xl font-display text-4xl uppercase leading-[0.92] tracking-tightest sm:text-6xl">Choisissez vos <span className="text-gold-300">gourmandises</span></h2>
-          </Reveal>
+        <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
+          <div>
+            <Reveal>
+              <p className="font-accent text-sm italic text-gold-300">La boutique Crok'it</p>
+            </Reveal>
+            <Reveal delay={0.05}>
+              <h2 className="mt-1 font-display text-3xl uppercase leading-[0.92] tracking-tightest sm:text-4xl">Choisissez vos <span className="text-gold-300">gourmandises</span></h2>
+            </Reveal>
+          </div>
           <Reveal delay={0.1}>
-            <MagneticButton onClick={() => setCartOpen(true)} className="group inline-flex w-fit items-center gap-3 border border-gold-300 bg-gold-300 px-5 py-3 text-sm font-bold text-bordeaux-900 shadow-lg shadow-bordeaux-950/25 transition-colors duration-300 hover:bg-gold-200">
-              <ShoppingBag size={18} /> Mon panier {itemCount > 0 && <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-bordeaux-800 px-1.5 text-xs text-cream-50">{itemCount}</span>}
+            <MagneticButton onClick={() => setCartOpen(true)} className="group inline-flex w-fit items-center gap-2.5 border border-gold-300 bg-gold-300 px-4 py-2.5 text-sm font-bold text-bordeaux-900 shadow-lg shadow-bordeaux-950/25 transition-colors duration-300 hover:bg-gold-200">
+              <ShoppingBag size={17} /> Mon panier {itemCount > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-bordeaux-800 px-1.5 text-[11px] text-cream-50">{itemCount}</span>}
             </MagneticButton>
           </Reveal>
         </div>
         <Reveal delay={0.12}>
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-cream-200/75">Ajoutez vos envies au panier, puis envoyez-nous votre sélection sur WhatsApp. Nous vous répondrons pour confirmer la disponibilité, la livraison et le paiement.</p>
+          <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-cream-200/75">Ajoutez vos envies au panier, puis envoyez-nous votre sélection sur WhatsApp. Nous confirmerons disponibilité, livraison et paiement. <span className="text-cream-200/55">Retours non acceptés.</span></p>
         </Reveal>
         <Reveal delay={0.14}>
-          <div className="mt-4 inline-flex items-center gap-2.5 rounded-full border border-gold-300/50 bg-gold-300/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-gold-200">
-            <span className="text-sm leading-none">🎄</span>
-            Commandes de fêtes : pensez à réserver à l'avance pour Noël et le Nouvel An
-            <span className="text-sm leading-none">🎁</span>
+          <div className="mt-2.5 inline-flex items-center gap-2 rounded-full border border-gold-300/50 bg-gold-300/10 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-gold-200">
+            <span className="text-[13px] leading-none">🎄</span>
+            Fêtes : réservez à l'avance pour Noël et le Nouvel An
+            <span className="text-[13px] leading-none">🎁</span>
           </div>
         </Reveal>
-        <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-cream-200/55">Les retours ne sont pas acceptés. Vérifiez votre sélection avant d'envoyer la demande.</p>
 
-        <div className="mt-6">
+        <div className="mt-4">
           <label className="relative flex min-w-0 items-center">
-            <Search size={17} className="pointer-events-none absolute left-4 text-cream-200/70" />
-            <input value={search} onChange={(event) => setSearch(event.target.value)} type="search" placeholder="Rechercher une gourmandise..." aria-label="Rechercher un produit" className="w-full rounded-xl border border-cream-50/20 bg-bordeaux-950/20 py-3 pl-11 pr-4 text-sm text-cream-50 outline-none transition placeholder:text-cream-200/55 focus:border-gold-300 focus:bg-bordeaux-950/35" />
+            <Search size={16} className="pointer-events-none absolute left-3.5 text-cream-200/70" />
+            <input value={search} onChange={(event) => setSearch(event.target.value)} type="search" placeholder="Rechercher une gourmandise..." aria-label="Rechercher un produit" className="w-full rounded-lg border border-cream-50/20 bg-bordeaux-950/20 py-2.5 pl-10 pr-4 text-sm text-cream-50 outline-none transition placeholder:text-cream-200/55 focus:border-gold-300 focus:bg-bordeaux-950/35" />
           </label>
         </div>
 
-        <div className="relative mt-5 -mx-6 overflow-x-auto px-6 pb-2 sm:mx-0 sm:px-0 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <div className="relative flex w-max gap-1.5 rounded-full border border-cream-50/15 bg-bordeaux-950/30 p-1.5">
+        <div className="relative mt-3 -mx-6 overflow-x-auto px-6 pb-1.5 sm:mx-0 sm:px-0 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="relative flex w-max gap-1 rounded-full border border-cream-50/15 bg-bordeaux-950/30 p-1">
             {categories.map((item) => {
               const active = category === item;
               return (
@@ -266,7 +264,7 @@ export function ProductShop() {
                   key={item}
                   type="button"
                   onClick={() => { setCategory(item); setDisplayCount(12); }}
-                  className={`relative whitespace-nowrap rounded-full px-4 py-2 text-xs font-bold uppercase tracking-[0.1em] transition-colors duration-300 ${active ? 'text-bordeaux-900' : 'text-cream-200/70 hover:text-cream-50'}`}
+                  className={`relative whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.08em] transition-colors duration-300 ${active ? 'text-bordeaux-900' : 'text-cream-200/70 hover:text-cream-50'}`}
                 >
                   {active && (
                     <motion.span
@@ -282,21 +280,21 @@ export function ProductShop() {
           </div>
         </div>
 
-        <div className="mt-6 overflow-hidden border-y border-bordeaux-900/20">
+        <div className="mt-3 overflow-hidden border-y border-bordeaux-900/20">
           <AnimatePresence mode="wait">
             <motion.div
               key={category}
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             >
               {category === 'Tous' ? (
                 [...new Set(visibleProducts.map((p) => p.category))].map((cat) => (
                   <div key={cat}>
-                    <div className="flex items-baseline justify-between bg-bordeaux-900/25 px-4 py-2.5">
-                      <h3 className="font-display text-base uppercase tracking-wide text-gold-300">{cat}</h3>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-cream-200/50">{visibleProducts.filter((p) => p.category === cat).length} réf.</span>
+                    <div className="sticky top-0 z-10 flex items-baseline justify-between bg-bordeaux-900/40 px-3 py-1.5 backdrop-blur-sm">
+                      <h3 className="font-display text-xs uppercase tracking-widest text-gold-300">{cat}</h3>
+                      <span className="text-[9px] font-bold uppercase tracking-wider text-cream-200/50">{visibleProducts.filter((p) => p.category === cat).length} réf.</span>
                     </div>
                     {visibleProducts.filter((p) => p.category === cat).map((product, index) => renderRow(product, index))}
                   </div>
@@ -307,7 +305,7 @@ export function ProductShop() {
             </motion.div>
           </AnimatePresence>
         </div>
-        {matchingProducts.length > visibleProducts.length && <div className="mt-6 flex justify-center"><button type="button" onClick={() => setDisplayCount((count) => count + 12)} className="group inline-flex items-center gap-3 border-b border-gold-300/60 pb-2 text-sm font-bold text-gold-200 transition-colors hover:border-gold-200 hover:text-cream-50"><span>Voir plus de gourmandises</span><Plus size={16} className="transition-transform duration-300 group-hover:rotate-90" /></button></div>}
+        {matchingProducts.length > visibleProducts.length && <div className="mt-4 flex justify-center"><button type="button" onClick={() => setDisplayCount((count) => count + 12)} className="group inline-flex items-center gap-3 border-b border-gold-300/60 pb-2 text-sm font-bold text-gold-200 transition-colors hover:border-gold-200 hover:text-cream-50"><span>Voir plus de gourmandises</span><Plus size={16} className="transition-transform duration-300 group-hover:rotate-90" /></button></div>}
         {visibleProducts.length === 0 && <div className="border border-dashed border-cream-50/30 px-6 py-12 text-center text-cream-200/70">Aucune gourmandise ne correspond à votre recherche.</div>}
       </div>
 
