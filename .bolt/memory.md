@@ -14,22 +14,24 @@
 ## Visual design & UX direction
 
 - Palette: cream, dark, bordeaux, with gold accents; brand gold used for dividers/details.
-- Section transitions: gold divider that draws from center outward with a pulsing glowing diamond; its tone adapts (cream/dark/bordeaux) to adjacent sections to avoid clashing between light and dark sections.
+- Section transitions: gold divider that draws from center outward with a pulsing glowing diamond; its tone adapts (cream/dark/bordeaux) to adjacent sections.
 - Creations gallery: hover reveals description via smooth fade with no layout shift (avoid hover-induced layout jumps).
 - Cart drawer: modal-style — locks background scroll while open, closes on Escape key.
-- Unavailable products: rendered but grayed out with an "Indisponible" badge and a disabled add-to-cart button (also grayed rows in admin product list). Never hide them silently — show the unavailable state in the UI.
+- Unavailable products: grayed out with a red "Indisponible" badge, crossed-out price, "Momentanément épuisé" note, and a disabled "Épuisé" button (also grayed rows in admin list). Never hide them silently.
+- Main-page product display (refined): card-style rows; before adding, a single "Ajouter" button; once in cart, the row turns gold-tinted with a small quantity badge ("×2") and a +/− counter. Avoid a confusing multi-part counter before anything is added.
+- Main page has large animated snowflakes (~20–40px): drifting down with side-to-side sway, slow spin, soft glow so they read on both light and dark sections.
 - Verify nav anchor targets actually correspond to rendered sections (a "Créations" section previously existed in code but was never rendered).
 
 ## Decisions, constraints & rationale
 
 - WhatsApp ordering is automatic: opening the message auto-addresses the owner's number with full item list, quantities, and total pre-filled; number stored in international format.
-- Admin panel lives at the hidden route `/admin2000` (owner's choice — no separate public admin link). Used to add products and toggle availability; catalog is database-backed so the shop updates automatically. Order flow stays WhatsApp-based.
-- Admin scope decided: products/catalog management (add products, change availability). No separate email/password admin login needed beyond the hidden route.
-- Authentication/access control for the admin route should use secure/auth storage for any secret — never hardcode credentials in source or config.
+- Admin panel lives at the hidden route `/admin2000`. Scope: products/catalog management (add products, toggle availability); catalog is database-backed (Supabase) so the shop updates automatically. Order flow stays WhatsApp-based.
+- Admin now uses email/password login (stored as Supabase auth, not in source). Login must show a clear error message instead of failing silently — a previous bug caused a blank response when database connection settings were missing.
+- Deployment constraint: on Vercel, `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` must be set in project environment variables (values in the project's `.env`); otherwise the admin login and database-backed catalog fail. Never hardcode credentials or keys in source or config; use secure/auth storage for any secret.
 - UI must clearly reflect unavailability both on the storefront and in the admin list.
 
 ## Open questions & assumptions
 
 - Assumes 0675002908 is a Moroccan mobile number (+212 country code); user should verify the message lands correctly.
-- No auth mechanism yet decided for `/admin2000` (currently a hidden URL only) — may need protection before launch.
-- Build/compile verified, but no live click-through testing was done — user should manually test cart → WhatsApp flow, scrolling, availability toggling in admin, and grayed-out display on the shop.
+- User should verify the two Vercel env variables are added and the site redeployed, since admin login and live catalog depend on them.
+- Build/compile verified, but no live click-through testing was done — user should manually test admin login, cart → WhatsApp flow, scrolling, availability toggling in admin, grayed-out display, refined product rows, and the snowflake animation.

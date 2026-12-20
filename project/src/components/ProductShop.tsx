@@ -184,25 +184,38 @@ export function ProductShop() {
   const renderRow = (product: Product, index: number) => {
     const quantity = quantityFor(product.id);
     const isUnavailable = unavailable.has(product.id);
+    const inCart = quantity > 0;
     return (
-      <Reveal key={product.id} delay={Math.min(index, 8) * 0.02} y={14} className={`group relative border-b border-bordeaux-900/15 bg-cream-50 text-bordeaux-900 transition-colors duration-300 last:border-b-0 ${isUnavailable ? 'opacity-60' : 'hover:bg-gold-50'}`}>
-        <div className={`absolute inset-y-0 left-0 w-1 origin-bottom scale-y-0 bg-gold-600 transition-transform duration-500 ${!isUnavailable && 'group-hover:scale-y-100'}`} />
-        <div className="grid items-center gap-3 px-4 py-3.5 sm:grid-cols-[minmax(0,1fr)_8rem_7.5rem] sm:gap-4 sm:py-3">
+      <Reveal key={product.id} delay={Math.min(index, 8) * 0.02} y={14} className={`group relative border-b border-bordeaux-900/15 text-bordeaux-900 transition-colors duration-300 last:border-b-0 ${isUnavailable ? 'bg-cream-100/70 opacity-55' : inCart ? 'bg-gold-50' : 'bg-cream-50 hover:bg-gold-50/60'}`}>
+        <div className={`absolute inset-y-0 left-0 w-1 origin-bottom transition-transform duration-500 ${inCart ? 'scale-y-100 bg-gold-600' : isUnavailable ? 'bg-transparent' : 'scale-y-0 bg-gold-600 group-hover:scale-y-100'}`} />
+        <div className="grid items-center gap-3 px-4 py-3.5 sm:grid-cols-[minmax(0,1fr)_8rem_8.5rem] sm:gap-4 sm:py-3">
           <div className="min-w-0">
-            <div className="flex items-center gap-2.5">
-              <h3 className="truncate font-display text-lg uppercase leading-none transition-transform duration-300 group-hover:translate-x-1 sm:text-xl">{product.name}</h3>
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className={`truncate font-display text-base uppercase leading-none transition-transform duration-300 group-hover:translate-x-1 sm:text-lg ${isUnavailable ? 'text-bordeaux-900/50' : ''}`}>{product.name}</h3>
+              {inCart && !isUnavailable && (
+                <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="flex h-5 min-w-5 items-center justify-center rounded-full bg-gold-600 px-1.5 text-[10px] font-bold text-cream-50">
+                  ×{quantity}
+                </motion.span>
+              )}
               {isUnavailable && <span className="shrink-0 rounded-full bg-red-100 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-red-700">Indisponible</span>}
             </div>
-            <p className="mt-1 truncate text-[11px] text-bordeaux-900/55">{product.description}</p>
+            {!isUnavailable && <p className="mt-1 truncate text-[11px] text-bordeaux-900/55">{product.description}</p>}
+            {isUnavailable && <p className="mt-1 text-[11px] italic text-bordeaux-900/45">Momentanément épuisé — revenez bientôt.</p>}
           </div>
           <span className={`text-sm font-bold sm:text-right ${isUnavailable ? 'text-bordeaux-900/40 line-through' : 'text-gold-700'}`}>{formatPrice(product.price)}</span>
-          <div className="flex items-center justify-between gap-3 sm:justify-end">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-bordeaux-900/45 sm:hidden">Qté</span>
-            <div className="flex items-center gap-1.5">
-              <button type="button" onClick={() => updateQuantity(product.id, -1)} disabled={quantity === 0} aria-label={`Retirer une unité de ${product.name}`} className="flex h-8 w-8 items-center justify-center border border-bordeaux-900/20 text-bordeaux-800 transition hover:border-bordeaux-700 hover:bg-bordeaux-800 hover:text-cream-50 disabled:cursor-not-allowed disabled:opacity-25"><Minus size={13} /></button>
-              <motion.span key={quantity} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="w-5 text-center text-xs font-bold text-bordeaux-900">{quantity}</motion.span>
-              <motion.button type="button" onClick={() => addToCart(product)} whileTap={{ scale: 0.88 }} disabled={isUnavailable} aria-label={isUnavailable ? `${product.name} indisponible` : `Ajouter une unité de ${product.name}`} className={`flex h-8 w-8 items-center justify-center border transition ${isUnavailable ? 'cursor-not-allowed border-bordeaux-900/15 bg-bordeaux-900/10 text-bordeaux-900/30' : recentlyAdded === product.id ? 'border-[#287a42] bg-[#287a42] text-white' : 'border-bordeaux-800 bg-bordeaux-800 text-cream-50 hover:bg-gold-600 hover:text-bordeaux-900'}`}><AnimatePresence initial={false} mode="wait"><motion.span key={recentlyAdded === product.id ? 'added' : 'add'} initial={{ opacity: 0, rotate: -45 }} animate={{ opacity: 1, rotate: 0 }} exit={{ opacity: 0, rotate: 45 }}>{recentlyAdded === product.id ? <Check size={13} /> : <Plus size={13} />}</motion.span></AnimatePresence></motion.button>
-            </div>
+          <div className="flex items-center justify-between gap-2 sm:justify-end">
+            {inCart ? (
+              <div className="flex items-center gap-1.5">
+                <button type="button" onClick={() => updateQuantity(product.id, -1)} aria-label={`Retirer une unité de ${product.name}`} className="flex h-8 w-8 items-center justify-center border border-bordeaux-900/20 text-bordeaux-800 transition hover:border-bordeaux-700 hover:bg-bordeaux-800 hover:text-cream-50"><Minus size={13} /></button>
+                <motion.span key={quantity} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="w-5 text-center text-xs font-bold text-bordeaux-900">{quantity}</motion.span>
+                <motion.button type="button" onClick={() => addToCart(product)} whileTap={{ scale: 0.88 }} aria-label={`Ajouter une unité de ${product.name}`} className="flex h-8 w-8 items-center justify-center border border-bordeaux-800 bg-bordeaux-800 text-cream-50 transition hover:bg-gold-600 hover:text-bordeaux-900"><Plus size={13} /></motion.button>
+              </div>
+            ) : (
+              <motion.button type="button" onClick={() => addToCart(product)} whileTap={{ scale: 0.95 }} disabled={isUnavailable} aria-label={isUnavailable ? `${product.name} indisponible` : `Ajouter ${product.name} au panier`} className={`inline-flex h-9 w-full items-center justify-center gap-1.5 border text-[11px] font-bold uppercase tracking-wider transition sm:w-auto sm:px-4 ${isUnavailable ? 'cursor-not-allowed border-bordeaux-900/15 bg-bordeaux-900/5 text-bordeaux-900/35' : 'border-bordeaux-800 bg-bordeaux-800 text-cream-50 hover:bg-gold-600 hover:text-bordeaux-900'}`}>
+                {isUnavailable ? 'Épuisé' : 'Ajouter'}
+                {!isUnavailable && <Plus size={13} />}
+              </motion.button>
+            )}
           </div>
         </div>
       </Reveal>

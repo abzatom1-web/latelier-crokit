@@ -28,6 +28,10 @@ export function AdminApp() {
   const signIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (!supabase) {
+      setError('Connexion à la base indisponible. Ajoutez VITE_SUPABASE_URL et VITE_SUPABASE_ANON_KEY dans les réglages Vercel puis redéployez.');
+      return;
+    }
     setBusy(true);
     const { error } = await supabase!.auth.signInWithPassword({ email, password });
     if (error) { setError('Identifiants incorrects. Réessayez.'); setBusy(false); return; }
@@ -105,6 +109,7 @@ export function AdminApp() {
 function AdminPanel({ onSignOut }: { onSignOut: () => void }) {
   const [products, setProducts] = useState<ProductRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [category, setCategory] = useState('');
   const [price, setPrice] = useState('');
@@ -113,9 +118,14 @@ function AdminPanel({ onSignOut }: { onSignOut: () => void }) {
   const [formError, setFormError] = useState<string | null>(null);
 
   const load = async () => {
-    if (!supabase) return;
+    if (!supabase) {
+      setLoadError('Connexion à la base indisponible. Ajoutez VITE_SUPABASE_URL et VITE_SUPABASE_ANON_KEY dans les réglages Vercel puis redéployez.');
+      setLoading(false);
+      return;
+    }
     const { data, error } = await supabase.from('products').select('*').order('category').order('name');
-    if (!error && data) setProducts(data as ProductRow[]);
+    if (error) setLoadError('Impossible de charger le catalogue. Vérifiez la connexion à la base.');
+    if (!error && data) { setProducts(data as ProductRow[]); setLoadError(null); }
     setLoading(false);
   };
 
@@ -197,6 +207,7 @@ function AdminPanel({ onSignOut }: { onSignOut: () => void }) {
 
         <h2 className="mt-12 font-display text-xl uppercase">Catalogue ({products.length})</h2>
         {loading && <p className="mt-4 text-sm text-bordeaux-900/60">Chargement…</p>}
+        {loadError && <p className="mt-4 border-l-2 border-red-600 bg-red-50 px-4 py-3 text-sm text-red-700">{loadError}</p>}
         {!loading && products.length === 0 && <p className="mt-4 text-sm text-bordeaux-900/60">Aucun produit pour l'instant. Ajoutez votre première gourmandise ci-dessus.</p>}
 
         <div className="mt-6 space-y-8">

@@ -8,6 +8,7 @@ type Flake = {
   drift: number;
   opacity: number;
   sway: number;
+  spin: number;
 };
 
 export function Snowfall({ count = 70 }: { count?: number }) {
@@ -15,12 +16,13 @@ export function Snowfall({ count = 70 }: { count?: number }) {
     () =>
       Array.from({ length: count }, (_, i) => ({
         left: `${(i * 83.7) % 100}%`,
-        size: 5 + ((i * 11) % 9),
-        duration: 7 + ((i * 13) % 8),
+        size: 20 + ((i * 17) % 22),
+        duration: 8 + ((i * 13) % 8),
         delay: -((i * 2.9) % 15),
         drift: ((i * 37) % 80) - 40,
         sway: 2 + ((i * 7) % 4),
-        opacity: 0.55 + ((i * 19) % 45) / 100,
+        spin: 6 + ((i * 11) % 10),
+        opacity: 0.5 + ((i * 19) % 50) / 100,
       })),
     [count],
   );
@@ -30,14 +32,13 @@ export function Snowfall({ count = 70 }: { count?: number }) {
       {flakes.map((f, i) => (
         <span
           key={i}
-          className={`snowflake ${i % 9 === 0 ? 'snowflake-star' : ''}`}
+          className="snowflake"
           style={{
             left: f.left,
-            width: f.size,
-            height: f.size,
+            fontSize: f.size,
             opacity: f.opacity,
-            animationDuration: `${f.duration}s, ${f.sway}s`,
-            animationDelay: `${f.delay}s, ${f.delay / 2}s`,
+            animationDuration: `${f.duration}s, ${f.sway}s, ${f.spin}s`,
+            animationDelay: `${f.delay}s, ${f.delay / 2}s, 0s`,
             ['--drift' as string]: `${f.drift}px`,
           }}
         />
