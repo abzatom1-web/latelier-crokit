@@ -116,10 +116,11 @@ export function Footer() {
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group inline-flex items-center gap-3 text-cream-100/80 transition-colors duration-300 hover:text-gold-200"
+                    className="group inline-flex items-center gap-3 text-cream-100/80 transition-all duration-300 hover:translate-x-1 hover:text-gold-200"
                   >
-                    <Icon size={18} strokeWidth={1.8} className="transition-transform duration-300 group-hover:-translate-y-0.5" />
+                    <Icon size={18} strokeWidth={1.8} className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-110" />
                     {label}
+                    <span className="h-px w-0 bg-gold-300 transition-all duration-300 group-hover:w-4" />
                   </a>
                 </li>
               ))}
@@ -136,8 +137,8 @@ export function Footer() {
             className="group inline-flex items-center gap-2 text-sm font-semibold text-cream-100/80 transition-colors hover:text-gold-200"
           >
             Retour en haut
-            <span className="flex h-9 w-9 items-center justify-center rounded-full border border-cream-100/20 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:border-gold-300 group-hover:bg-gold-300 group-hover:text-bordeaux-900">
-              <ArrowUp size={16} />
+            <span className="flex h-9 w-9 items-center justify-center rounded-full border border-cream-100/20 transition-all duration-300 group-hover:-translate-y-1 group-hover:border-gold-300 group-hover:bg-gold-300 group-hover:text-bordeaux-900 group-hover:shadow-lg group-hover:shadow-gold-500/25">
+              <ArrowUp size={16} className="transition-transform duration-300 group-hover:-translate-y-0.5" />
             </span>
           </a>
         </div>

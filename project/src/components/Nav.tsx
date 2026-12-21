@@ -47,9 +47,9 @@ export function Nav() {
         initial={{ y: -96, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.9, ease: EASE }}
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ease-out ${
+        className={`fixed inset-x-0 top-0 z-50 backdrop-blur-md transition-[background-color,box-shadow,padding] duration-700 ease-out ${
           solid
-            ? 'bg-cream-50 shadow-[0_1px_0_rgba(45,13,18,0.08),0_8px_24px_-12px_rgba(45,13,18,0.18)]'
+            ? 'bg-cream-50/90 shadow-[0_1px_0_rgba(45,13,18,0.08),0_8px_24px_-12px_rgba(45,13,18,0.18)]'
             : 'bg-transparent'
         }`}
       >
@@ -66,8 +66,8 @@ export function Nav() {
               initial={{ opacity: 0, scale: 0.8, rotate: -6 }}
               animate={{ opacity: 1, scale: 1, rotate: 0 }}
               transition={{ delay: 0.2, duration: 0.8, ease: EASE }}
-              className={`w-auto object-contain drop-shadow-sm transition-[height,transform] duration-500 ease-out group-hover:scale-105 group-hover:-rotate-3 ${
-                solid ? 'h-10 sm:h-12' : 'h-12 sm:h-16'
+              className={`w-auto object-contain drop-shadow-sm transition-[height,transform] duration-700 ease-out group-hover:scale-105 group-hover:-rotate-3 ${
+                solid ? 'h-9 sm:h-11' : 'h-12 sm:h-16'
               }`}
             />
           </a>
