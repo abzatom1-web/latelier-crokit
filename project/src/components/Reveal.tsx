@@ -51,6 +51,33 @@ export function Reveal({
   );
 }
 
+export function ClipReveal({
+  children,
+  className,
+  delay = 0,
+  once = true,
+}: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+  once?: boolean;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once, margin: '-10% 0px -10% 0px' });
+
+  return (
+    <motion.div
+      ref={ref}
+      className={`overflow-hidden ${className ?? ''}`}
+      initial={{ clipPath: 'inset(0 0 100% 0)' }}
+      animate={inView ? { clipPath: 'inset(0 0 0% 0)' } : { clipPath: 'inset(0 0 100% 0)' }}
+      transition={{ duration: 1.1, delay, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
 type StaggerProps = {
   children: ReactNode;
   className?: string;

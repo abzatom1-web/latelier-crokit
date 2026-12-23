@@ -1,4 +1,6 @@
-import { Reveal, Stagger, StaggerItem } from './Reveal';
+import { useRef } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
+import { ClipReveal, Reveal, Stagger, StaggerItem } from './Reveal';
 
 const SHOP_IMG = '/assets/images/4.jpg';
 const HANDS_IMG = '/assets/images/8.jpg';
@@ -10,8 +12,17 @@ const stats = [
 ];
 
 export function Story() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end start'],
+  });
+  const shopImgY = useTransform(scrollYProgress, [0, 1], [-18, 18]);
+  const handsImgY = useTransform(scrollYProgress, [0, 1], [10, -14]);
+
   return (
     <section
+      ref={sectionRef}
       id="histoire"
       className="relative overflow-hidden bg-cream-100 py-20 sm:py-28"
     >
@@ -19,24 +30,27 @@ export function Story() {
         <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
           {/* Images */}
           <div className="relative order-2 lg:order-1">
-            <Reveal scale={0.95} className="overflow-hidden rounded-t-[5rem] rounded-b-2xl shadow-2xl shadow-bordeaux-900/20">
-              <img
-                src={SHOP_IMG}
-                alt="Devanture de l'atelier Crok'it"
-                className="aspect-[4/3] w-full object-cover"
-              />
-            </Reveal>
-            <Reveal
-              delay={0.2}
-              scale={0.95}
-              className="absolute -bottom-8 -right-4 w-2/5 overflow-hidden rounded-t-[2.5rem] rounded-b-xl border-4 border-cream-100 shadow-xl transition-transform duration-500 hover:-rotate-3 sm:-right-8"
+            <ClipReveal className="rounded-t-[5rem] rounded-b-2xl shadow-2xl shadow-bordeaux-900/20">
+              <motion.div style={{ y: shopImgY }} className="will-change-transform">
+                <img
+                  src={SHOP_IMG}
+                  alt="Devanture de l'atelier Crok'it"
+                  className="aspect-[4/3] w-full scale-[1.08] object-cover"
+                />
+              </motion.div>
+            </ClipReveal>
+            <ClipReveal
+              delay={0.15}
+              className="absolute -bottom-8 -right-4 w-2/5 rounded-t-[2.5rem] rounded-b-xl border-4 border-cream-100 shadow-xl transition-transform duration-500 hover:-rotate-3 sm:-right-8"
             >
-              <img
-                src={HANDS_IMG}
-                alt="Présentoir de biscuits artisanaux dans l'atelier Crok'it"
-                className="aspect-square w-full object-cover"
-              />
-            </Reveal>
+              <motion.div style={{ y: handsImgY }} className="will-change-transform">
+                <img
+                  src={HANDS_IMG}
+                  alt="Présentoir de biscuits artisanaux dans l'atelier Crok'it"
+                  className="aspect-square w-full scale-[1.1] object-cover"
+                />
+              </motion.div>
+            </ClipReveal>
             <div className="absolute -left-6 top-12 -z-10 h-px w-24 bg-gold-400" />
           </div>
 

@@ -23,6 +23,9 @@
 - Category headers in shop are thin sticky bars that stay visible while scrolling their items; search and sliding category tabs retained.
 - Main page has large animated snowflakes (~20–40px): drifting down with side-to-side sway, slow spin, soft glow so they read on both light and dark sections.
 - Verify nav anchor targets actually correspond to rendered sections (a "Créations" section previously existed in code but was never rendered).
+- Product tiles are now square cards (2 cols mobile / 3 sm / 4 lg) with a decorative two-letter monogram block, name, price, "Ajouter"/counter; grid uses `grid-cols-2 sm:grid-cols-3 lg:grid-cols-4`.
+- Motion system: `ClipReveal` in Reveal.tsx (scroll-triggered `clipPath: inset(0 0 100% 0)` wipe with inner image scale-down from 1.18) used on Hero images and Story photos; Story photos have subtle useScroll parallax (±18px, images scaled 1.08+ to avoid gaps); Hero entrance staggers logo → accent → title words → subtitle → buttons → image clip reveals → badge (delays 0.1→1.35s).
+- Env fallback: `src/lib/supabase.ts` accepts both `VITE_*` and `NEXT_PUBLIC_*` prefixes; client is nullable and every call site guards on null.
 
 ## Decisions, constraints & rationale
 

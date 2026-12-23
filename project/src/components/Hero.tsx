@@ -126,23 +126,31 @@ export function Hero() {
 
         <motion.div
           style={{ y: imageY }}
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
           className="relative mx-auto w-full max-w-2xl"
         >
           <div className="grid grid-cols-[1.15fr_0.85fr] gap-4 sm:gap-5">
-            <div className="overflow-hidden rounded-t-[5rem] rounded-b-2xl bg-cream-200 shadow-xl shadow-bordeaux-900/10">
-              <img
+            <motion.div
+              initial={{ clipPath: 'inset(0 0 100% 0)', opacity: 0.4 }}
+              animate={{ clipPath: 'inset(0 0 0% 0)', opacity: 1 }}
+              transition={{ duration: 1.1, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              className="overflow-hidden rounded-t-[5rem] rounded-b-2xl bg-cream-200 shadow-xl shadow-bordeaux-900/10"
+            >
+              <motion.img
                 src={productImages[0].src}
                 alt={productImages[0].alt}
+                initial={{ scale: 1.18 }}
+                animate={{ scale: 1 }}
+                transition={{ duration: 1.6, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
                 className="aspect-[4/5] h-full w-full object-cover transition-transform duration-700 hover:scale-[1.03]"
               />
-            </div>
+            </motion.div>
             <div className="grid gap-4 sm:gap-5">
-              {productImages.slice(1).map((image) => (
-                <div
+              {productImages.slice(1).map((image, index) => (
+                <motion.div
                   key={image.src}
+                  initial={{ clipPath: 'inset(0 0 100% 0)', opacity: 0.4 }}
+                  animate={{ clipPath: 'inset(0 0 0% 0)', opacity: 1 }}
+                  transition={{ duration: 1, delay: 0.55 + index * 0.18, ease: [0.22, 1, 0.36, 1] }}
                   className="overflow-hidden rounded-t-[3rem] rounded-b-xl bg-cream-200 shadow-lg shadow-bordeaux-900/10"
                 >
                   <img
@@ -150,13 +158,18 @@ export function Hero() {
                     alt={image.alt}
                     className="aspect-[4/3] h-full w-full object-cover transition-transform duration-700 hover:scale-[1.03]"
                   />
-                </div>
+                </motion.div>
               ))}
             </div>
           </div>
-          <div className="absolute -bottom-5 left-5 rounded-full border border-gold-400/60 bg-cream-50 px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-bordeaux-700 shadow-md sm:left-8">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 1.35, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute -bottom-5 left-5 rounded-full border border-gold-400/60 bg-cream-50 px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-bordeaux-700 shadow-md sm:left-8"
+          >
             Petites séries · fait maison
-          </div>
+          </motion.div>
         </motion.div>
       </div>
 
